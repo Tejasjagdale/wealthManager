@@ -104,7 +104,7 @@ export function Overview({ data, onUpdate }: { data: WealthData; onUpdate: () =>
             );
           })}
         </div>
-        {firstAccount && <div className="account-tip"><CircleHelp size={17} aria-hidden="true" /> Start with a bank account. You can add broker, EPF and NPS balances anytime.</div>}
+        {firstAccount && <div className="account-tip"><CircleHelp size={17} aria-hidden="true" /> <span>Add balances manually or <a className="inline-link" href="#settings">connect Groww</a>.</span></div>}
       </section>
     </>
   );

@@ -1,7 +1,9 @@
-import { Download, HardDrive, LockKeyhole, Smartphone, Upload } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Download, HardDrive, LockKeyhole, Moon, Smartphone, Upload } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { decryptBackup, encryptBackup, type BackupPreview } from '../lib/backup';
+import { currentTheme, setTheme, type Theme } from '../lib/theme';
 import { activeAccounts, formatDate, formatMoney, totalPaise, type WealthData } from '../lib/wealth';
+import { GrowwSync } from './groww-sync';
 
 export interface InstallPrompt extends Event {
   prompt: () => Promise<{ outcome: 'accepted' | 'dismissed' }>;
@@ -24,7 +26,10 @@ export function Settings({ data, revision, installPrompt, onInstalled, onRestore
   const [restoreError, setRestoreError] = useState('');
   const [busy, setBusy] = useState<'export' | 'preview' | 'restore' | null>(null);
   const [fileKey, setFileKey] = useState(0);
+  const [appearance, setAppearance] = useState<Theme>('system');
   const hasExisting = data.accounts.length > 0 || data.snapshots.length > 0;
+
+  useEffect(() => setAppearance(currentTheme()), []);
 
   async function downloadBackup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -99,9 +104,27 @@ export function Settings({ data, revision, installPrompt, onInstalled, onRestore
 
   return (
     <>
-      <div className="page-heading"><div><h1>Settings</h1><p>Back up your accounts and history, or move them to a new phone.</p></div></div>
+      <div className="page-heading"><div><h1>Settings</h1></div></div>
       {message && <p className="form-success" role="status">{message}</p>}
       <div className="settings-grid">
+        <GrowwSync data={data} revision={revision} onSave={onRestore} />
+
+        <section className="card settings-card" aria-labelledby="appearance-title">
+          <div className="settings-heading"><span className="empty-icon"><Moon size={22} aria-hidden="true" /></span><h2 id="appearance-title">Appearance</h2></div>
+          <label className="field theme-field">
+            <span>Theme</span>
+            <select value={appearance} onChange={(event) => {
+              const preference = event.target.value as Theme;
+              setTheme(preference);
+              setAppearance(preference);
+            }}>
+              <option value="system">Use device setting</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+        </section>
+
         <section className="card settings-card" aria-labelledby="export-title">
           <div className="settings-heading"><span className="empty-icon"><Download size={22} aria-hidden="true" /></span><h2 id="export-title">Export a backup</h2></div>
           <p>Save an encrypted file with all accounts and snapshots. Keep the passphrase somewhere you can find it again.</p>

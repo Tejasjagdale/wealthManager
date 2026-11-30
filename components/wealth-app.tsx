@@ -3,6 +3,7 @@
 import { History as HistoryIcon, LayoutGrid, LockKeyhole, Settings as SettingsIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { readWealth, StaleDataError, writeWealth } from '../lib/storage';
+import { updateThemeColor } from '../lib/theme';
 import type { WealthData } from '../lib/wealth';
 import { BalanceEditor } from './balance-editor';
 import { History } from './history';
@@ -28,6 +29,13 @@ export function WealthApp() {
   const channel = useRef<BroadcastChannel | null>(null);
   const loadGeneration = useRef(0);
   const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    updateThemeColor();
+    systemTheme.addEventListener('change', updateThemeColor);
+    return () => systemTheme.removeEventListener('change', updateThemeColor);
+  }, []);
 
   async function load() {
     const generation = ++loadGeneration.current;

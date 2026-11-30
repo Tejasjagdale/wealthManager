@@ -5,6 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "next dev",
+    "connect": "npm run build && node scripts/connect.mjs",
     "build": "next build && node scripts/build-worker.mjs",
     "typecheck": "tsc --noEmit"
   },
